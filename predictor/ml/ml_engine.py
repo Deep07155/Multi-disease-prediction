@@ -71,7 +71,11 @@ def _load():
     """Load all pkl files once. Subsequent calls are no-ops."""
     global _SYMPTOMS, _LABEL_ENCODER, _MODELS, _ACCURACY
 
-    if _SYMPTOMS is not None:
+    if (
+        _SYMPTOMS is not None
+        and _LABEL_ENCODER is not None
+        and len(_MODELS) == 3
+    ):
         return
 
     try:
@@ -152,7 +156,10 @@ def predict(selected_symptoms: list, model_name: str = 'Random Forest') -> dict:
     if not matched:
         return {'error': 'None of the selected symptoms matched known features.'}
 
-    model = _MODELS.get(model_name, _MODELS['Random Forest'])
+    model = _MODELS.get(model_name)
+
+    if model is None:
+        return {'error': f'Model {model_name} not loaded.'}
 
     # Get probability scores
     proba = model.predict_proba(input_vector.reshape(1, -1))[0]
